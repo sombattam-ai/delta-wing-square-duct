@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">
+<title>Delta wing ในท่อสี่เหลี่ยมจัตุรัส</title>
+<meta name="claude:search" content="Interactive 3D model of delta-wing vortex generators in a square duct for heat transfer studies. Users choose wing count, straight or diagonal arrangement, attack angle, blockage, pitch and gap ratios, and Reynolds number, and see the periodic computational domain. Thai-language engineering teaching tool.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f8fb;--fg:#17202b;--mu:#5d6876;--bd:#cfd8e3;--card:#fff;--ac:#1d5fb4;--acbg:#e3edf9;--duct:#2f6fd0;--wing:#f2b632;--wingE:#8a5a00;--dom:#e0413f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--fg:#e8edf3;--mu:#9aa6b4;--bd:#323b47;--card:#1b2129;--ac:#79acf0;--acbg:#1f3350;--duct:#6aa1f0;--wing:#e8a91e;--wingE:#ffd57a;--dom:#ff6b69;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161c;--fg:#e8edf3;--mu:#9aa6b4;--bd:#323b47;--card:#1b2129;--ac:#79acf0;--acbg:#1f3350;--duct:#6aa1f0;--wing:#e8a91e;--wingE:#ffd57a;--dom:#ff6b69;color-scheme:dark}
+:root{--pur:#5aaee8;--nbB:#7fa7e0}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--pur:#8fd0ff;--nbB:#6b93d6}}:root[data-theme="dark"]{--pur:#8fd0ff;--nbB:#6b93d6}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 "IBM Plex Sans Thai",system-ui,sans-serif}
+.w{max-width:1040px;margin:auto;padding:16px}
+h1{font-size:22px;margin:0 0 2px}.sub{color:var(--mu);font-size:13px;margin-bottom:14px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 24px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px}.row>span{min-width:96px;font-size:14px}
+.g{display:flex;flex-wrap:wrap;gap:5px}
+button{font:inherit;font-size:14px;padding:4px 11px;border:1px solid var(--bd);border-radius:7px;background:var(--card);color:var(--fg);cursor:pointer}
+button.on{background:var(--acbg);border-color:var(--ac);color:var(--ac);font-weight:600}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input[type=range]{flex:1;accent-color:var(--ac)}b.v{min-width:60px;text-align:right}
+.stage{display:grid;grid-template-columns:1fr 230px;gap:10px}
+@media(max-width:720px){.stage{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:10px;position:relative;overflow:hidden}
+.box small{position:absolute;left:10px;top:6px;color:var(--mu);font-size:12px}
+canvas{display:block;width:100%;touch-action:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px 10px}.c div{font-size:12px;color:var(--mu)}.c b{font-size:17px}
+.warn{color:var(--dom);font-size:13px;margin-top:6px;min-height:18px}
+</style></head><body><div class="w">
+<h1>Delta wing ในท่อสี่เหลี่ยมจัตุรัส — periodic domain</h1>
+<div class="sub">H = 50 mm, D<sub>h</sub> = H · ปีกแบบแผ่นบาง ฐานติดผนังท่อ · ลากที่รูปเพื่อหมุน เลื่อนล้อเมาส์เพื่อซูม</div>
+<div class="ctl" id="ctl"></div>
+<div class="row" style="margin-bottom:10px"><div class="g" id="views"></div><label style="margin-left:auto;display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="nb" checked onchange="draw()">แสดงส่วนข้างเคียง</label></div>
+<div class="stage">
+<div class="box"><small id="cap"></small><canvas id="c3" height="440"></canvas></div>
+<div class="box"><small>หน้าตัดท่อ (สีฟ้า = โดเมนคำนวณ)</small><canvas id="c2" height="230"></canvas></div>
+</div>
+<div class="warn" id="warn"></div>
+<div class="cards" id="cards"></div>
+</div>
+<script>
+const H=50,S={n:2,arr:'st',a:45,BR:.4,PR:1,SR:.1,dir:-1,Re:10000,view:'3d'};
+const C=[['จำนวนปีก n','n',[[2,'2'],[4,'4']]],['การติดตั้ง','arr',[['st','แนวตรง'],['dg','แนวทแยงมุม']]],['มุมปะทะ α','a',[[30,'30°'],[45,'45°'],[60,'60°']]],
+['BR = b/H','BR',[.2,.3,.4,.5,.6,.7].map(v=>[v,v])],['PR = P/H','PR',[.5,.75,1,1.25,1.5].map(v=>[v,v])],['SR = s/H','SR',[0,.1,.15,.2].map(v=>[v,v])],
+['ปลายแหลมชี้','dir',[[-1,'Forward'],[1,'Backward']]]];
+const ctl=document.getElementById('ctl');
+C.forEach(([l,k,o])=>{const r=document.createElement('div');r.className='row';r.innerHTML=`<span>${l}</span>`;const g=document.createElement('div');g.className='g';
+o.forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{S[k]=v;ui();draw()};b.dataset.k=k;b.dataset.v=v;g.append(b)});r.append(g);ctl.append(r)});
+const rr=document.createElement('div');rr.className='row';rr.innerHTML='<span>Re</span><input type="range" min="4000" max="20000" step="1000" value="10000" id="re"><b class="v" id="rev"></b>';ctl.append(rr);
+document.getElementById('re').oninput=e=>{S.Re=+e.target.value;draw()};
+const V={'3d':['3D',.45,.33],top:['มองด้านบน',0,Math.PI/2],ax:['มองตามการไหล',Math.PI/2,0],side:['มองด้านข้าง',0,0],dom:['เฉพาะโดเมน',.45,.33]};
+let yaw=V['3d'][1],pit=V['3d'][2],zm=1;const vg=document.getElementById('views');
+Object.entries(V).forEach(([k,[t,y,p]])=>{const b=document.createElement('button');b.textContent=t;b.dataset.k='view';b.dataset.v=k;b.onclick=()=>{S.view=k;yaw=y;pit=p;ui();draw()};vg.append(b)});
+function ui(){document.querySelectorAll('button[data-k]').forEach(b=>b.classList.toggle('on',String(S[b.dataset.k])===b.dataset.v))}
+const cv=document.getElementById('c3'),x=cv.getContext('2d'),cv2=document.getElementById('c2'),x2=cv2.getContext('2d');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function geo(){const b=S.BR*H,s=S.SR*H,P=S.PR*H,dg=S.arr=='dg',Rw=dg?H/Math.SQRT2:H/2,h=Rw-s/2,ta=Math.tan(S.a*Math.PI/180),L=h/ta;
+ const dirs=dg?(S.n==2?[[-1,1],[1,-1]]:[[-1,1],[1,1],[1,-1],[-1,-1]]).map(([a,c])=>[a/Math.SQRT2,c/Math.SQRT2]):(S.n==2?[[0,1],[0,-1]]:[[0,1],[1,0],[0,-1],[-1,0]]);
+ const shape=dg?[[Rw,0],[Rw-b/2,b/2],[s/2,0],[Rw-b/2,-b/2]]:[[H/2,b/2],[s/2,0],[H/2,-b/2]];
+ const wings=dirs.map(([dy,dz])=>shape.map(([r,u])=>[r,dy*r-dz*u,dz*r+dy*u]));
+ let A=0;const sh=shape.map(([r,u])=>[r,u]);for(let i=0;i<sh.length;i++){const p=sh[i],q=sh[(i+1)%sh.length];A+=p[0]*q[1]-q[0]*p[1]}A=Math.abs(A)/2;
+ return{b,s,P,h,L,dg,Rw,ta,wings,dirs,A,dd:dirs.filter(([a,c])=>a<1e-9&&(dg||c>-1e-9)),dom:dg?[[0,0],[-H/2,H/2],[-H/2,-H/2]]:[[0,0],[-H/2,0],[-H/2,H/2],[0,H/2]]}}
+let W,Hh,CT=[0,0,0],ZK=1;function proj([px,py,pz]){px-=CT[0];py=CT[1]-py;pz-=CT[2];const c=Math.cos(yaw),s=Math.sin(yaw),x1=px*c-py*s,y1=px*s+py*c,cp=Math.cos(pit),sp=Math.sin(pit);
+ const k=Math.min(W,Hh)/170*zm*ZK;return[W/2+x1*k,Hh/2-(y1*sp+pz*cp)*k,y1*cp-pz*sp]}
+function line(a,b,col,w,d){const p=proj(a),q=proj(b);x.strokeStyle=col;x.lineWidth=w;x.setLineDash(d||[]);x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke();x.setLineDash([])}
+function drawOld(){const g=geo(),dpr=devicePixelRatio||1;W=cv.clientWidth;Hh=440;cv.width=W*dpr;cv.height=Hh*dpr;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,Hh);
+ document.getElementById('cap').textContent=`โดเมน ${g.dg?'สามเหลี่ยม':'สี่เหลี่ยม'} (1/4 หน้าตัด) × P · ปีกทึบ = ในโดเมน`;document.getElementById('rev').textContent=S.Re.toLocaleString();
+ const N=2,x0=-N*g.P,x1=(N+1)*g.P,h2=H/2,cn=[[-h2,-h2],[h2,-h2],[h2,h2],[-h2,h2]],dc=css('--duct');
+ cn.forEach(([y,z],i)=>{line([x0,y,z],[x1,y,z],dc,1.3);const[y2,z2]=cn[(i+1)%4];line([x0,y,z],[x0,y2,z2],dc,1.3);line([x1,y,z],[x1,y2,z2],dc,1.3)});
+ const off=S.dir>0?(g.P-g.L)/2:(g.P+g.L)/2,F=[];
+ for(let k=-N;k<=N;k++)g.wings.forEach(w=>{const pts=w.map(([r,y,z])=>[k*g.P+off+S.dir*(g.Rw-r)/g.ta,y,z]),pp=pts.map(proj);
+  const cy=w.reduce((s,p)=>s+p[1],0)/w.length,cz=w.reduce((s,p)=>s+p[2],0)/w.length;
+  const inD=k==0&&(g.dg?cy<-Math.abs(cz)+1e-6:cy<=0&&cz>=0);F.push({pp,d:pp.reduce((s,p)=>s+p[2],0)/pp.length,inD})});
+ F.sort((a,b)=>b.d-a.d).forEach(f=>{x.beginPath();f.pp.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();
+  x.globalAlpha=f.inD?.95:.35;x.fillStyle=css('--wing');x.fill();x.globalAlpha=1;x.strokeStyle=css('--wingE');x.lineWidth=f.inD?1.4:.6;x.stroke()});
+ const dm=css('--dom');[0,g.P].forEach(ax=>g.dom.forEach((p,i)=>{const q=g.dom[(i+1)%g.dom.length];line([ax,...p],[ax,...q],dm,1.8,[5,3])}));
+ g.dom.forEach(p=>line([0,...p],[g.P,...p],dm,1.8,[5,3]));line([x0-8,0,0],[x1+8,0,0],dm,.6,[2,4]);
+ const a=proj([x0-14,-h2,-h2-10]),b=proj([x0+6,-h2,-h2-10]);x.strokeStyle=x.fillStyle=css('--ac');x.lineWidth=2;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.font='13px sans-serif';x.fillText('flow',a[0],a[1]+16);
+ sec(g);cards(g)}
+function draw(){const g=geo(),dpr=devicePixelRatio||1;W=cv.clientWidth;Hh=440;cv.width=W*dpr;cv.height=Hh*dpr;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,Hh);
+ document.getElementById('cap').textContent=`โดเมน 1/4 หน้าตัด × P · หน้าเข้า–ออกเอียงขนานปีก (α = ${S.a}°) · ทึบ = ในโดเมน`;document.getElementById('rev').textContent=S.Re.toLocaleString();
+ const N=1,h2=H/2,x0=-N*g.P-g.L,x1=(N+1)*g.P+g.L,cn=[[-h2,-h2],[h2,-h2],[h2,h2],[-h2,h2]],dc=css('--duct');
+ const DV=S.view=='dom',o0=S.dir>0?(g.P-g.L)/2:(g.P+g.L)/2,nd=g.dom.length;CT=DV?[o0+S.dir*g.L/2,g.dom.reduce((s,p)=>s+p[0],0)/nd,g.dom.reduce((s,p)=>s+p[1],0)/nd]:[0,0,0];ZK=DV?2.3:1;
+ if(!DV){x.globalAlpha=.45;cn.forEach(([y,z],i)=>{const[y2,z2]=cn[(i+1)%4];line([x0,y,z],[x1,y,z],dc,1);line([x0,y,z],[x0,y2,z2],dc,1);line([x1,y,z],[x1,y2,z2],dc,1)});x.globalAlpha=1}
+ const off=S.dir>0?(g.P-g.L)/2:(g.P+g.L)/2,rho=(y,z)=>Math.max(...(g.dg?[[-Math.SQRT1_2,Math.SQRT1_2],[-Math.SQRT1_2,-Math.SQRT1_2]]:g.dd).map(([a,b])=>a*y+b*z)),fx=(y,z)=>off-g.P/2+S.dir*(g.Rw-rho(y,z))/g.ta;
+ const sm=[];g.dom.forEach((p,i)=>{const q=g.dom[(i+1)%g.dom.length],e=[];for(let t=0;t<=20;t++)e.push([p[0]+(q[0]-p[0])*t/20,p[1]+(q[1]-p[1])*t/20]);sm.push(e)});
+ const F=[],add=(pts,o)=>{const pp=pts.map(proj);F.push({pp,d:pp.reduce((s,p)=>s+p[2],0)/pp.length+(o.b||0),...o})},pur=css('--pur'),nb=document.getElementById('nb').checked;
+ const I=([y,z])=>[fx(y,z),y,z],O=([y,z])=>[fx(y,z)+g.P,y,z],dF={f:pur,a:.42,s:pur,w:1.8};
+ add(sm.flat().map(I),dF);add(sm.flat().map(O),dF);sm.forEach(e=>add([...e.map(I),...e.slice().reverse().map(O)],{...dF,a:.2}));
+ const fl=g.dg?[[0,0],[-h2,0]]:g.dd.length>1?[[0,0],[-h2,h2]]:null;if(fl)[I,O].forEach(m=>add(fl.map(m),{f:pur,a:.25,s:pur,w:1.2,b:-.3}));
+ for(let k=-N;k<=N;k++)g.wings.forEach((w,j)=>{const own=g.dd.includes(g.dirs[j]),inD=k==0&&own;if(!inD&&(!nb||DV))return;
+  const to3=([r,y,z])=>[k*g.P+off+S.dir*(g.Rw-r)/g.ta,y,z];
+  if(!DV)add(w.map(to3),{f:css('--wing'),a:inD?.2:.3,s:css('--wingE'),w:.5});
+  if(inD){const[dy,dz]=g.dirs[j],cl=clip(w.map(([r,y,z])=>[y,z]),g.dom).map(([y,z])=>[y*dy+z*dz,y,z]);if(cl.length>2)add(cl.map(to3),{f:WD,a:.97,s:css('--wingE'),w:1.6,b:-.5})}});
+ F.sort((a,b)=>b.d-a.d).forEach(f=>{x.beginPath();f.pp.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.globalAlpha=f.a;x.fillStyle=f.f;x.fill();x.globalAlpha=Math.min(1,f.a*4);x.strokeStyle=f.s;x.lineWidth=f.w;x.stroke();x.globalAlpha=1});
+ const yt=g.dg?-h2:-h2/2,zt=h2+6,xa=fx(yt,h2);line([xa,yt,zt],[xa+g.P,yt,zt],pur,1.2);line([xa,yt,h2],[xa,yt,zt+3],pur,.8);line([xa+g.P,yt,h2],[xa+g.P,yt,zt+3],pur,.8);
+ const m=proj([xa+g.P/2,yt,zt+5]);x.fillStyle=pur;x.font='13px sans-serif';x.textAlign='center';x.fillText(`P = ${g.P.toFixed(1)} mm`,m[0],m[1]);x.textAlign='left';
+ line([DV?CT[0]-g.P:x0-8,0,0],[DV?CT[0]+g.P:x1+8,0,0],css('--dom'),.6,[2,4]);
+ const fa=DV?[CT[0]-g.P*.9,CT[1],CT[2]-H/3]:[x0-20,h2,-h2-8],a=proj(fa),b=proj([fa[0]+32,fa[1],fa[2]]);x.strokeStyle=x.fillStyle=css('--ac');x.lineWidth=2;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();
+ const ag=Math.atan2(b[1]-a[1],b[0]-a[0]);x.beginPath();x.moveTo(b[0]+4*Math.cos(ag),b[1]+4*Math.sin(ag));x.lineTo(b[0]-9*Math.cos(ag-.45),b[1]-9*Math.sin(ag-.45));x.lineTo(b[0]-9*Math.cos(ag+.45),b[1]-9*Math.sin(ag+.45));x.closePath();x.fill();x.font='13px sans-serif';x.fillText('flow',a[0],a[1]+16);
+ sec(g);cards(g)}
+function clip(P,C){const sg=C.reduce((s,p,i)=>{const q=C[(i+1)%C.length];return s+p[0]*q[1]-q[0]*p[1]},0)>0?1:-1;let o=P;
+ for(let i=0;i<C.length&&o.length;i++){const a=C[i],b=C[(i+1)%C.length],cr=p=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]),r=[];
+  o.forEach((p,j)=>{const q=o[(j+1)%o.length],ip=sg*cr(p)>=-1e-9,iq=sg*cr(q)>=-1e-9;if(ip)r.push(p);if(ip!==iq){const d1=cr(p),d2=cr(q),t=d1/(d1-d2);r.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}});o=r}return o}
+const WD=matchMedia('(prefers-color-scheme: dark)').matches?'#ff9a2e':'#d1650a';
+function sec(g){const dpr=devicePixelRatio||1,w=cv2.clientWidth,hh=230;cv2.width=w*dpr;cv2.height=hh*dpr;x2.setTransform(dpr,0,0,dpr,0,0);x2.clearRect(0,0,w,hh);
+ const k=Math.min(w-30,hh-40)/H,ox=w/2,oy=hh/2+8,T=([y,z])=>[ox+y*k,oy-z*k];x2.strokeStyle=css('--duct');x2.lineWidth=2;x2.strokeRect(ox-H/2*k,oy-H/2*k,H*k,H*k);
+ g.wings.forEach(wg=>{x2.beginPath();wg.forEach(([r,y,z],i)=>{const[p,q]=T([y,z]);i?x2.lineTo(p,q):x2.moveTo(p,q)});x2.closePath();x2.fillStyle=css('--wing');x2.globalAlpha=.8;x2.fill();x2.globalAlpha=1;x2.strokeStyle=css('--wingE');x2.lineWidth=1;x2.stroke()});
+ x2.beginPath();g.dom.forEach((p,i)=>{const[a,b]=T(p);i?x2.lineTo(a,b):x2.moveTo(a,b)});x2.closePath();x2.globalAlpha=.18;x2.fillStyle=css('--pur');x2.fill();x2.globalAlpha=1;x2.strokeStyle=css('--pur');x2.lineWidth=2.5;x2.stroke()}
+function cards(g){const nu=1.589e-5,U=S.Re*nu/(H/1000),Ap=g.A,Aw=Ap/Math.sin(S.a*Math.PI/180),Bk=S.n*Ap/(H*H)*100;
+ const d=[['ฐานปีก b',g.b,'mm'],['ช่องว่างกลางท่อ s',g.s,'mm'],['ความสูงปีก h (ผนัง→ปลาย)',g.h,'mm'],['Pitch P',g.P,'mm'],['ความยาวตามแกน L = h/tan α',g.L,'mm'],['ความยาวเอียง h/sin α',g.h/Math.sin(S.a*Math.PI/180),'mm'],
+ ['ช่องว่างตามแกน P − L',g.P-g.L,'mm'],['พื้นที่แผ่นปีก 1 ด้าน',Aw,'mm²'],['พื้นที่ขวางการไหล / หน้าตัด',Bk,'%'],['ความเร็วเฉลี่ย U (อากาศ 27 °C)',U,'m/s']];
+ document.getElementById('cards').innerHTML=d.map(([l,v,u])=>`<div class="c"><div>${l}</div><b>${v.toFixed(u=='%'||u=='m/s'?1:2)} ${u}</b></div>`).join('');
+ document.getElementById('warn').textContent=g.L>g.P?'ปีกยาวตามแกนเกินระยะ pitch (L > P) — ปีกชุดถัดไปจะซ้อนกัน ควรเพิ่ม PR หรือ α':''}
+let dr=null;cv.onpointerdown=e=>{dr=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointerup=()=>dr=null;
+cv.onpointermove=e=>{if(!dr)return;yaw+=(e.clientX-dr[0])*.01;pit=Math.max(-1.57,Math.min(1.57,pit+(e.clientY-dr[1])*.01));dr=[e.clientX,e.clientY];draw()};
+cv.onwheel=e=>{e.preventDefault();zm=Math.max(.4,Math.min(4,zm*(e.deltaY<0?1.1:.9)));draw()};
+addEventListener('resize',draw);matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);ui();draw();
+</script></body></html>
